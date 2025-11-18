@@ -1,0 +1,37 @@
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.data-card {
+    transition: 0.3s ease;
+}
+
+.data-card:hover {
+    transform: translateY(-5px) scale(1.02);
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    padding: 14px 30px;
+    border-radius: 50px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.05);
+}
+
+.btn-secondary {
+    background-color: #6b7280;
+    padding: 14px 30px;
+    border-radius: 50px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-secondary:hover {
+    background-color: #4b5563;
+    transform: scale(1.05);
+}

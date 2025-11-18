@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Cardíaco MQTT</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js para el gráfico -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen p-6 bg-white text-black">
+
+    <div class="w-full max-w-3xl mx-auto">
+
+        <!-- HEADER -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold drop-shadow-lg">Monitor de Salud</h1>
+            <p class="text-gray-300">Pulsaciones y Oxigenación en Tiempo Real</p>
+        </header>
+
+        <!-- ESTADO MQTT -->
+        <div class="bg-white border border-gray-300 p-5 rounded-2xl shadow-xl mb-8">
+            <h2 class="text-lg font-semibold mb-2 text-black">Estado de Conexión MQTT</h2>
+            <div id="status-display" class="p-3 text-center rounded-lg bg-red-500 font-bold text-white">
+                Desconectado
+            </div>
+        </div>
+
+        <!-- CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+
+            <!-- OXIGENACIÓN -->
+    <div class="data-card bg-white border border-gray-300 p-6 rounded-2xl">
+        <div class="flex justify-between">
+            <h3 class="text-xl font-bold text-black">Oxigenación (SpO₂)</h3>
+        </div>
+        <div class="text-6xl font-extrabold text-green-500 mt-4">
+            <span id="oxygen-value">--</span>
+            <span class="text-2xl">%</span>
+        </div>
+    </div>
+
+    <!-- PULSACIONES -->
+    <div class="data-card bg-white border border-gray-300 p-6 rounded-2xl">
+        <div class="flex justify-between">
+            <h3 class="text-xl font-bold text-black">Pulsaciones (BPM)</h3>
+        </div>
+        <div class="text-6xl font-extrabold text-red-500 mt-4">
+            <span id="pulse-value">--</span>
+            <span class="text-2xl">BPM</span>
+        </div>
+    </div>
+
+        </div>
+
+        <!-- GRÁFICO DE PULSACIONES -->
+        <div class="bg-white border border-gray-300 p-6 rounded-2xl shadow-xl">
+            <h2 class="text-xl mb-4 font-semibold text-black">Gráfico de Pulsaciones</h2>
+            <canvas id="pulseChart"></canvas>
+        </div>
+
+        <!-- BOTONES -->
+        <!-- BOTONES -->
+<div class="mt-10 flex justify-center gap-6">
+    <button id="connect-btn" class="btn-primary text-white">
+        Conectar a MQTT
+    </button>
+    <button id="disconnect-btn" class="btn-secondary text-white" disabled>
+        Desconectar
+    </button>
+</div>
+
+
+    </div>
+
+    <!-- Scripts de MQTT -->
+    <script type="module" src="firebase.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+    <script src="mqtt.js"></script>
+
+    <!-- SCRIPT DEL GRÁFICO -->
+    <script>
+
+        /* Plugin para fondo blanco del canvas */
+        Chart.register({
+            id: "customCanvasBackgroundColor",
+            beforeDraw: (chart, args, options) => {
+                const {ctx} = chart;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = options.color || "#FDF8EB"; 
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        });
+
+        const ctx = document.getElementById('pulseChart').getContext('2d');
+        const pulseData = [];
+        const pulseLabels = [];
+
+        const pulseChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: pulseLabels,
+                datasets: [{
+                    label: 'BPM',
+                    data: pulseData,
+                    borderWidth: 2,
+                    borderColor: "#ff4d4d", // para las pulsaciones 
+                    fill: false,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                animation: false,
+                scales: {
+                    y: { beginAtZero: false }
+                },
+                plugins: {
+                    customCanvasBackgroundColor: {
+                        color: "#FAFCFF"  // Fondo blanco del gráfico
+                    }
+                }
+            }
+        });
+
+        // Escucha los cambios de pulsaciones desde MQTT
+        setInterval(() => {
+            const bpm = document.getElementById("pulse-value").textContent;
+            if (bpm !== "--") {
+                pulseLabels.push("");
+                pulseData.push(Number(bpm));
+
+                if (pulseData.length > 30) {
+                    pulseLabels.shift();
+                    pulseData.shift();
+                }
+                pulseChart.update();
+            }
+        }, 500);
+    </script>
+
+</body>
+</html>
